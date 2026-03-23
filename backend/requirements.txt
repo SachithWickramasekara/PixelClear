@@ -1,0 +1,10 @@
+flask
+flask-cors
+gunicorn
+torch
+torchvision
+pillow
+numpy
+opencv-python
+werkzeug
+
