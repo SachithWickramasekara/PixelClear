@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/set-state-in-effect */
 import { useEffect, useState } from "react"
 import { Aperture, Moon, Sparkles, Sun } from "lucide-react"
 import { Link } from "react-router-dom"
@@ -10,11 +9,16 @@ import { useRestorationStore } from "@/features/restoration/store/use-restoratio
 export function Navbar() {
   const isProcessing = useRestorationStore((state) => state.isProcessing)
   const { theme, setTheme } = useTheme()
-  const [isSystemDark, setIsSystemDark] = useState(false)
+  const [isSystemDark, setIsSystemDark] = useState(() => {
+    if (typeof window === "undefined") {
+      return false
+    }
+
+    return window.matchMedia("(prefers-color-scheme: dark)").matches
+  })
 
   useEffect(() => {
     const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)")
-    setIsSystemDark(mediaQuery.matches)
 
     const handleChange = (event: MediaQueryListEvent) => {
       setIsSystemDark(event.matches)
@@ -65,7 +69,7 @@ export function Navbar() {
             <Sparkles className="size-3.5" />
             {isProcessing
               ? "Navigation locked during processing"
-              : ""}
+              : "Frontend demo"}
           </div>
         </div>
       </div>

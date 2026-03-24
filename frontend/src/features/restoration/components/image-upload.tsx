@@ -37,7 +37,8 @@ export function ImageUpload({ onFileSelect, error }: ImageUploadProps) {
       <CardHeader>
         <CardTitle className="text-lg">Upload Your Image</CardTitle>
         <CardDescription>
-          Drag and drop a file or use the picker. Supported formats: JPG, PNG, WEBP.
+          Drag and drop a file or use the picker. Only image files are allowed
+          (max 10MB, up to 3840x2160).
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -74,7 +75,7 @@ export function ImageUpload({ onFileSelect, error }: ImageUploadProps) {
           <input
             ref={inputRef}
             type="file"
-            accept="image/jpeg,image/png,image/webp"
+            accept="image/*"
             className="hidden"
             onChange={(event) => {
               const file = event.target.files?.item(0)

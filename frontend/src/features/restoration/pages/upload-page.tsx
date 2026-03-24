@@ -27,7 +27,7 @@ export function UploadPage() {
         error={error}
         onFileSelect={(file) => {
           clearError()
-          setUploadedFile(file)
+          void setUploadedFile(file)
         }}
       />
 
@@ -35,7 +35,7 @@ export function UploadPage() {
         <CardContent className="space-y-4 px-6">
           <ImagePreview imageUrl={uploadedImageUrl} title="Image Preview" />
           <p className="text-sm text-muted-foreground">
-            Supported formats: JPG, PNG
+            Supported: image files up to 10MB, max 3840x2160
           </p>
           <ActionButton
             type="button"

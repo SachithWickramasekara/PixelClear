@@ -1,6 +1,7 @@
 import { motion } from "framer-motion"
 import {
   ArrowRight,
+  Cpu,
   Layers3,
   ScanLine,
   Sparkles,
@@ -27,6 +28,7 @@ const featurePoints = [
 const heroStats = [
   { label: "Models", value: "2", icon: Layers3 },
   { label: "Primary Tasks", value: "Deblur + Denoise", icon: ScanLine },
+  { label: "Design Focus", value: "Efficiency", icon: Cpu },
 ]
 
 export function LandingPage() {

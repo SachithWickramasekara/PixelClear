@@ -1,9 +1,11 @@
 import { create } from "zustand"
+import { toast } from "sonner"
 
 import type { RestorationTask } from "@/features/restoration/types"
-import { restorationService } from "@/features/restoration/services/restoration-service"
-
-const SUPPORTED_MIME_TYPES = ["image/jpeg", "image/png", "image/webp"]
+import {
+  restorationService,
+  validateImageForUpload,
+} from "@/features/restoration/services/restoration-service"
 
 function isBlobUrl(url: string | null) {
   return Boolean(url && url.startsWith("blob:"))
@@ -19,7 +21,7 @@ type RestorationState = {
   processingMessage: string
   isProcessing: boolean
   error: string | null
-  setUploadedFile: (file: File) => boolean
+  setUploadedFile: (file: File) => Promise<boolean>
   setSelectedTask: (task: RestorationTask) => void
   clearError: () => void
   startProcessing: () => Promise<boolean>
@@ -40,9 +42,15 @@ const initialState = {
 
 export const useRestorationStore = create<RestorationState>((set, get) => ({
   ...initialState,
-  setUploadedFile: (file) => {
-    if (!SUPPORTED_MIME_TYPES.includes(file.type)) {
-      set({ error: "Unsupported file type. Please upload JPG, PNG, or WEBP." })
+  setUploadedFile: async (file) => {
+    try {
+      await validateImageForUpload(file)
+    } catch (error) {
+      const msg =
+        error instanceof Error
+          ? error.message
+          : "Invalid file. Please upload an image under 10MB and supported resolution."
+      set({ error: msg })
       return false
     }
 
@@ -73,7 +81,11 @@ export const useRestorationStore = create<RestorationState>((set, get) => ({
     set({ error: null })
   },
   startProcessing: async () => {
-    const { uploadedFile, selectedTask } = get()
+    const { uploadedFile, selectedTask, isProcessing } = get()
+
+    if (isProcessing) {
+      return false
+    }
 
     if (!uploadedFile || !selectedTask) {
       set({
@@ -103,6 +115,10 @@ export const useRestorationStore = create<RestorationState>((set, get) => ({
       set({
         restoredImageUrl: result.restoredImageUrl,
         isProcessing: false,
+      })
+
+      toast.success("Image restoration completed.", {
+        id: "restoration-success",
       })
 
       return true
